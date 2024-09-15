@@ -5,7 +5,7 @@ import { getAccountMovements } from "@/lib/cripto";
 import { AlertDialog, AlertDialogTitle, AlertDialogContent, AlertDialogHeader, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
-import { XMarkIcon } from '@heroicons/react/24/solid'
+import { XMarkIcon } from '@heroicons/react/24/solid';
 
 function Movements() {
   const { account } = useAccount();
@@ -33,43 +33,49 @@ function Movements() {
 
   return (
     <div className="flex flex-col h-full w-full items-center justify-center">
-      <CardContent className="w-full">
-        <div className="space-y-4">
-          <h1 className="text-l font-bold text-gray-800"></h1>
-          {movements.length > 0 ? (
-            movements.map((movement: any, index: number) => {
-              const fullAccount = movement.fromAccount || movement.toAccount;
-              const trimmedAccount = `${fullAccount.slice(0, 6)}...${fullAccount.slice(-4)}`;
-              const date = new Date(movement.timestamp).toLocaleString();
+        <CardContent className="w-full">
+    <div className="space-y-4">
+      <h1 className="text-l font-bold text-gray-800"></h1>
+      {movements.length > 0 ? (
+        movements.map((movement: any, index: number) => {
+          const fullAccount = movement.fromAccount || movement.toAccount || account.address;
+          const trimmedAccount =
+            typeof fullAccount === "string" && fullAccount !== "Unknown Account"
+              ? `${fullAccount.slice(0, 6)}...${fullAccount.slice(-4)}`
+              : fullAccount;
+          const date = new Date(movement.timestamp).toLocaleString();
 
-              return (
-                <div
-                  key={index}
-                  onClick={() => handleMovementClick(movement)}
-                  className="group relative bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex justify-between items-center"
-                >
-                  <div className="flex flex-col">
-                    <span className="text-lg font-semibold text-gray-900">{movement.type}</span>
-                    <span className="text-sm text-gray-600">{date}</span>
-                  </div>
-                  <div className="text-sm text-gray-500 ml-9">
-                  <span> {trimmedAccount} </span>
-                    {/* <span className="group-hover:hidden">{trimmedAccount}</span>
-                    <span className="hidden group-hover:inline">{fullAccount}</span> */}
-                  </div>
-                  <div className="text-sm w-full text-gray-900 font-semibold ml-4">
-                    {movement.amount} ETH
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="group relative bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex justify-between items-center">
-              No movements found.
+          return (
+            <div
+              key={index}
+              onClick={() => handleMovementClick(movement)}
+              className="group relative bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex justify-between items-center"
+            >
+              {/* Aligning the type and date in one line */}
+              <div className="flex items-center">
+                <span className="uppercase text-lg font-semibold text-gray-900">{movement.type}</span>
+                <span className="text-sm text-gray-600 ml-4">{date}</span> {/* Adjusted margin */}
+              </div>
+
+              {/* Display the account */}
+              <div className="text-sm text-gray-500 ml-9">
+                <span>{trimmedAccount}</span>
+              </div>
+
+              {/* Display the amount */}
+              <div className="text-sm w-full text-gray-900 font-semibold ml-4 text-right">
+                {movement.amount} ETH
+              </div>
             </div>
-          )}
+          );
+        })
+      ) : (
+        <div className="group relative bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex justify-between items-center">
+          No movements found.
         </div>
-      </CardContent>
+      )}
+    </div>
+  </CardContent>
 
       {/* Movement Details Dialog */}
       {selectedMovement && (
