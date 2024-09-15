@@ -18,6 +18,7 @@ interface Wallet {
 
 export function DisplayWallet({ currentAddress }: { currentAddress: string }) {
   // Accept current wallet from Dashboard
+  const { account } = useAccount();
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [copiedWallet, setCopiedWallet] = useState<string | null>(null);
   const router = useRouter();
@@ -32,7 +33,7 @@ export function DisplayWallet({ currentAddress }: { currentAddress: string }) {
         name: key,
         address: wallet.address || "N/A",
       };
-    });
+    }, [account?.address]);
 
     // Filter out the currently logged-in wallet
     const filteredWallets = walletData.filter(
