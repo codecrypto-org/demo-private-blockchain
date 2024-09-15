@@ -16,8 +16,7 @@ interface Wallet {
   address: string;
 }
 
-export function DisplayWallet({ currentAddress }: { currentAddress: string }) {
-  // Accept current wallet from Dashboard
+export function DisplayWallet() {
   const { account } = useAccount();
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [copiedWallet, setCopiedWallet] = useState<string | null>(null);
@@ -33,14 +32,19 @@ export function DisplayWallet({ currentAddress }: { currentAddress: string }) {
         name: key,
         address: wallet.address || "N/A",
       };
-    }, [account?.address]);
+    });
 
-    // Filter out the currently logged-in wallet
-    const filteredWallets = walletData.filter(
-      (wallet) => wallet.address !== currentAddress
-    );
-    setWallets(filteredWallets);
-  }, [currentAddress]); // Only update when currentAddress changes
+    // Put the logged-in account as the first wallet in the list
+    const currentWallet = walletData.find((wallet) => wallet.address === account?.address);
+    const otherWallets = walletData.filter((wallet) => wallet.address !== account?.address);
+
+    // Set the current wallet first, followed by other wallets
+    if (currentWallet) {
+      setWallets([currentWallet, ...otherWallets]);
+    } else {
+      setWallets(otherWallets); // In case the logged-in wallet isn't found
+    }
+  }, [account?.address]);
 
   const handleWalletSelect = (walletName: string) => {
     router.push(`/${walletName}/login`);
@@ -49,11 +53,11 @@ export function DisplayWallet({ currentAddress }: { currentAddress: string }) {
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address).then(() => {
       setCopiedWallet(address);
-      setTimeout(() => setCopiedWallet(null), 2000); // Clear the copied state after 2 seconds
+      setTimeout(() => setCopiedWallet(null), 2000); // Clear copied state after 2 seconds
     });
   };
 
-  const trimmedAddress = (address: string) =>
+  const trimmedAddress = (address: string) => 
     `${address.slice(0, 6)}...${address.slice(-4)}`;
 
   return (
@@ -74,31 +78,31 @@ export function DisplayWallet({ currentAddress }: { currentAddress: string }) {
               onClick={() => handleWalletSelect(wallet.name)}
               className="flex justify-between items-center w-full"
             >
+              {/* Show the wallet name */}
               <span className="text-base font-medium text-gray-700">
                 {wallet.name.replace("wallet-", "")}
               </span>
+              
               <div className="flex items-center space-x-2">
+                {/* Show the trimmed address */}
                 <span className="text-sm text-gray-500 ml-4">
                   {trimmedAddress(wallet.address)}
                 </span>
-                {/* Only show the copy icon for wallets other than the first */}
-                {index > 0 && (
-                  <>
-                    {copiedWallet === wallet.address ? (
-                      // Show the CheckIcon after copying
-                      <CheckIcon className="w-4 h-4 text-green-500" />
-                    ) : (
-                      // Show the ClipboardIcon before copying
-                      <ClipboardIcon
-                        className="w-4 h-4 text-gray-500 hover:text-gray-800 cursor-pointer"
-                        onClick={(e: any) => {
-                          e.stopPropagation(); // Prevent triggering the wallet selection when clicking the icon
-                          handleCopyAddress(wallet.address);
-                        }}
-                      />
-                    )}
-                  </>
-                )}
+
+                {/* Show copy icon only for non-current wallets */}
+                {wallet.address !== account?.address ? (
+                  copiedWallet === wallet.address ? (
+                    <CheckIcon className="w-4 h-4 text-green-500" />
+                  ) : (
+                    <ClipboardIcon
+                      className="w-4 h-4 text-gray-500 hover:text-gray-800 cursor-pointer"
+                      onClick={(e: any) => {
+                        e.stopPropagation(); // Prevent triggering wallet selection
+                        handleCopyAddress(wallet.address);
+                      }}
+                    />
+                  )
+                ) : null} {/* Don't show any icons for the current wallet */}
               </div>
             </DropdownMenuItem>
           ))
