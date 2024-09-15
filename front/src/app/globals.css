@@ -2,35 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-.cc-azul{
-  background-color: #2aaedd;
-}
-.cc-verde{
-  background-color: #61ce70;
-}
-.cc-negro{
-  background-color: #000000;
-}
-.cc-white{
-  background-color: #ffffff;
-}
-.cc-sec-azul-oscuro{
-  background-color: #272c6c;
-}
-.cc-sec-azul-claro{
-  background-color: #4054b2;
-}
-.cc-sec-verde-claro{
-  background-color: #22A455;
-}
-.cc-sec-claro{
-  background-color: #f0f9f2;
+:root {
+  --color-primary: #24dc71;
+  --color-secondary: #2aade2;
 }
 
-
-body {
-  background-color: rgb(135, 185, 61);
-} 
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -88,11 +64,16 @@ body {
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@layer utilities {
+  .btn-primary {
+    @apply bg-gradient-to-r from-brandGreen to-brandBlue text-white rounded-full shadow-lg;
   }
-  body {
-    @apply bg-background text-foreground;
+  
+  .card {
+    @apply bg-white shadow-lg rounded-xl border border-gray-200 p-6;
+  }
+
+  .text-muted {
+    @apply text-gray-400;
   }
 }

@@ -24,7 +24,7 @@ function Dasnboard({ children }: { children: React.ReactNode }) {
           setBalance(dato);
         });
       }
-      router.push(`/${params.id}/dashboard/moviments`);
+      router.push(`/${params.id}/dashboard/movements`);
     }, [account, account?.address, params.id, router]);
 
   return (
@@ -48,7 +48,7 @@ function Dasnboard({ children }: { children: React.ReactNode }) {
         </li>
         <li>
           <Button variant="outline" className="cc-azul text-white">
-            <Link href={`/${params.id}/dashboard/moviments`}>Movements</Link>
+            <Link href={`/${params.id}/dashboard/movements`}>Movements</Link>
           </Button>
         </li>
         <li>
