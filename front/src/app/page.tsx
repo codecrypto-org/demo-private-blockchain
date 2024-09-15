@@ -39,7 +39,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-full flex-grow">
       {/* Card Header */}
-      <CardHeader className="text-brandGreen text-2xl font-bold uppercase mb-4">
+      <CardHeader className="text-brandGreen text-2xl font-extrabold uppercase mb-4">
         Your Wallets
       </CardHeader>
 

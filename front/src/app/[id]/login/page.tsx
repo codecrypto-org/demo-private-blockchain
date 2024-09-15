@@ -33,7 +33,7 @@ function Login() {
   return (
     <div className="flex flex-col h-full flex-grow items-center justify-center">
       {/* Card Header */}
-      <CardHeader className="text-brandGreen text-3xl font-bold uppercase mb-4">
+      <CardHeader className="text-brandGreen text-3xl font-extrabold uppercase mb-4">
         Login
       </CardHeader>
       <div className="flex items-center space-x-2 text-lg font-semibold text-gray-800">

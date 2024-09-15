@@ -30,7 +30,7 @@ function AddWallet() {
   return (
     <div className="flex flex-col h-full flex-grow items-center justify-center">
       {/* Card Header */}
-      <CardHeader className="text-brandGreen text-3xl font-bold uppercase mb-4">
+      <CardHeader className="text-brandGreen text-3xl font-extrabold uppercase mb-4">
         New Wallet
       </CardHeader>
 

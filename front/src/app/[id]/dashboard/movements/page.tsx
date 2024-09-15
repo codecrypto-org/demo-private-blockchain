@@ -2,18 +2,17 @@
 import React, { useEffect, useState } from "react";
 import { useAccount } from "@/components/useAccount";
 import { getAccountMovements } from "@/lib/cripto";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { AlertDialog, AlertDialogTitle, AlertDialogContent, AlertDialogHeader, AlertDialogFooter } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
+import { XMarkIcon } from '@heroicons/react/24/solid'
 
-function Movients() {
+function Movements() {
   const { account } = useAccount();
   const [movements, setMovements] = useState([]);
+  const [selectedMovement, setSelectedMovement] = useState<any>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   useEffect(() => {
     const fetchMovements = async () => {
       const movements = await getAccountMovements(account.address as string);
@@ -21,35 +20,96 @@ function Movients() {
     };
     fetchMovements();
   }, [account.address]);
+
+  const handleMovementClick = (movement: any) => {
+    setSelectedMovement(movement);
+    setDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setDialogOpen(false);
+    setSelectedMovement(null);
+  };
+
   return (
-    <div className="w-full">
-      <h1 className="text-xl  mb-4">Account Movements</h1>
-      <Table className="w-full">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Account</TableHead>
-            <TableHead>Amount</TableHead>
-            <TableHead>Balance</TableHead>
-            <TableHead>Signature</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {movements.map((movement: any, index: number) => (
-            <TableRow key={index}>
-              <TableCell>{movement.timestamp.substring(0, 10)} {movement.timestamp.substring(11, 19)}</TableCell>
-              <TableCell>{movement.type}</TableCell>
-              <TableCell>{movement.fromAccount || movement.toAccount}</TableCell>
-              <TableCell>{movement.amount}</TableCell>
-              <TableCell>{movement.balance}</TableCell>
-              <TableCell>{movement.signature}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="flex flex-col h-full w-full items-center justify-center">
+      <CardContent className="w-full">
+        <div className="space-y-4">
+          <h1 className="text-l font-bold text-gray-800"></h1>
+          {movements.length > 0 ? (
+            movements.map((movement: any, index: number) => {
+              const fullAccount = movement.fromAccount || movement.toAccount;
+              const trimmedAccount = `${fullAccount.slice(0, 6)}...${fullAccount.slice(-4)}`;
+              const date = new Date(movement.timestamp).toLocaleString();
+
+              return (
+                <div
+                  key={index}
+                  onClick={() => handleMovementClick(movement)}
+                  className="group relative bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex justify-between items-center"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-lg font-semibold text-gray-900">{movement.type}</span>
+                    <span className="text-sm text-gray-600">{date}</span>
+                  </div>
+                  <div className="text-sm text-gray-500 ml-9">
+                  <span> {trimmedAccount} </span>
+                    {/* <span className="group-hover:hidden">{trimmedAccount}</span>
+                    <span className="hidden group-hover:inline">{fullAccount}</span> */}
+                  </div>
+                  <div className="text-sm w-full text-gray-900 font-semibold ml-4">
+                    {movement.amount} ETH
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="group relative bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex justify-between items-center">
+              No movements found.
+            </div>
+          )}
+        </div>
+      </CardContent>
+
+      {/* Movement Details Dialog */}
+      {selectedMovement && (
+        <AlertDialog open={dialogOpen} onOpenChange={closeDialog}>
+        <AlertDialogContent className="bg-white rounded-lg p-6 shadow-lg text-gray-800 max-w-lg w-full">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="uppercase text-2xl font-extrabold">Movement Details</AlertDialogTitle>
+          </AlertDialogHeader>
+      
+          <div className="space-y-4">
+            <p><strong>Type:</strong> {selectedMovement.type}</p>
+            <p><strong>Date:</strong> {new Date(selectedMovement.timestamp).toLocaleString()}</p>
+            <p><strong>From Account:</strong> {selectedMovement.fromAccount}</p>
+            <p><strong>To Account:</strong> {selectedMovement.toAccount}</p>
+            <p><strong>Amount:</strong> {selectedMovement.amount} ETH</p>
+            <p><strong>Balance:</strong> {selectedMovement.balance} ETH</p>
+      
+            {/* Signature with word-wrap and word-break to avoid overflow */}
+            <p><strong>Signature:</strong> 
+              <span className="break-all">{selectedMovement.signature}</span>
+            </p>
+          </div>
+      
+          {/* Centered and larger Close button */}
+          <AlertDialogFooter className="flex justify-center mt-6">
+            <Button 
+              className="uppercase bg-brandGreen text-white px-6 py-3 w-full max-w-xs rounded-full shadow-md hover:bg-red-500 transition-all text-lg font-bold"
+              onClick={closeDialog}
+            >
+              <XMarkIcon className="size-7 text-white mr-2" />
+              Close
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
+      
+      )}
     </div>
   );
 }
 
-export default Movients;
+export default Movements;
